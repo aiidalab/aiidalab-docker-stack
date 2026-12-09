@@ -60,9 +60,12 @@ COPY pip.conf "${CONDA_DIR}/pip.conf"
 # Update certificates to make sure we're not vulnerable to
 # https://emudhra.we-have-a-problem.com/
 # Install aiida-core and other shared requirements.
-# TODO: Remove `cryptography` pin after https://github.com/conda-forge/asyncssh-feedstock/pull/76 is merged
+# NOTE: `asyncssh<=2.24.0` has wrong metadata on conda-forge with outdated "cryptography" minimum version, see:
+# https://github.com/conda-forge/asyncssh-feedstock/pull/75
+# Even though the issue has been fixed, for some reason mamba resolver is still picking up
+# the old asyncssh version unless we specify the minimum version here explicitly.
 RUN mamba update -y pip "certifi>=2026.10.23" "ca-certificates>=2026.10.23" && \
-     mamba install --yes "cryptography>=48.0.1" aiida-core.atomic_tools==${AIIDA_VERSION} mamba-bash-completion && \
+     mamba install --yes "asyncssh>=2.24.1" aiida-core.atomic_tools==${AIIDA_VERSION} mamba-bash-completion && \
      pip check && \
      mamba clean --all -f -y && \
      fix-permissions "${CONDA_DIR}"
